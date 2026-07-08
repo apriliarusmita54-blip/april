@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kuis Kimia Pilihan Ganda</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f4f7f6;
+            margin: 0;
+            padding: 20px;
+            color: #333;
+        }
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+        h1 {
+            text-align: center;
+            color: #2c3e50;
+            margin-bottom: 30px;
+        }
+        .question-card {
+            margin-bottom: 25px;
+            padding: 20px;
+            border: 1px solid #e2e8f0;
+            border-radius: 6px;
+            background-color: #fafbfc;
+        }
+        .question-text {
+            font-weight: 600;
+            font-size: 1.1em;
+            margin-bottom: 15px;
+            color: #2d3748;
+        }
+        .options-container {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        .option-label {
+            display: flex;
+            align-items: center;
+            padding: 10px 15px;
+            background: white;
+            border: 1px solid #cbd5e1;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .option-label:hover {
+            background-color: #edf2f7;
+            border-color: #a0aec0;
+        }
+        .option-label input {
+            margin-right: 15px;
+            transform: scale(1.2);
+        }
+        button {
+            display: block;
+            width: 100%;
+            padding: 15px;
+            background-color: #3182ce;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-size: 1.1em;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background 0.2s;
+            margin-top: 20px;
+        }
+        button:hover {
+            background-color: #2b6cb0;
+        }
+        #result {
+            margin-top: 30px;
+            padding: 20px;
+            border-radius: 6px;
+            text-align: center;
+            font-size: 1.3em;
+            font-weight: bold;
+            display: none;
+        }
+        .success { background-color: #c6f6d5; color: #22543d; }
+        .fail { background-color: #fed7d7; color: #742a2a; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>Kuis Kimia SMA - 10 Soal Pilihan Ganda</h1>
+    <form id="quizForm">
+        <div id="quiz-container"></div>
+        <button type="button" onclick="submitQuiz()">Kirim Jawaban</button>
+    </form>
+    <div id="result"></div>
+</div>
+
+<script>
+    // Data Soal Kimia
+    const questions = [
+        {
+            id: 1,
+            question: "Partikel dasar penyusun inti atom terdiri atas...",
+            options: ["Proton dan elektron", "Proton dan neutron", "Neutron dan elektron", "Proton saja", "Neutron saja"],
+            answer: 1 // Indeks jawaban benar (b)
+        },
+        {
+            id: 2,
+            question: " Lambang unsur untuk Kalium dan Kalsium berturut-turut adalah...",
+            options: ["K dan Ca", "Ca dan K", "K dan Cl", "Na dan Ca", "Ka dan Kl"],
+            answer: 0 // (a)
+        },
+        {
+            id: 3,
+            question: "Ikatan yang terbentuk akibat penggunaan bersama pasangan elektron oleh dua atom disebut ikatan...",
+            options: ["Ion", "Kovalen", "Logam", "Hidrogen", "Van der Waals"],
+            answer: 1 // (b)
+        },
+        {
+            id: 4,
+            question: "Zat tunggal yang tidak dapat diuraikan lagi menjadi zat lain yang lebih sederhana melalui reaksi kimia biasa disebut...",
+            options: ["Campuran", "Senyawa", "Unsur", "Larutan", "Koloid"],
+            answer: 2 // (c)
+        },
+        {
+            id: 5,
+            question: "Menurut teori asam-basa Arrhenius, asam adalah zat yang jika dilarutkan dalam air akan menghasilkan...",
+            options: ["Ion OH-", "Ion H+", "Pasangan elektron", "Proton baru", "Gas hidrogen"],
+            answer: 1 // (b)
+        },
+        {
+            id: 6,
+            question: "Nilai pH untuk larutan yang bersifat basa adalah...",
+            options: ["pH < 7", "pH = 7", "pH > 7", "pH = 0", "Semua salah"],
+            answer: 2 // (c)
+        },
+        {
+            id: 7,
+            question: "Hukum kekekalan massa yang menyatakan bahwa massa zat sebelum dan sesudah reaksi adalah sama dikemukakan oleh...",
+            options: ["Proust", "Dalton", "Lavoisier", "Avogadro", "Gay-Lussac"],
+            answer: 2 // (c)
+        },
+        {
+            id: 8,
+            question: "Satu mol dari zat apapun selalu mengandung partikel sebanyak...",
+            options: ["6,02 x 10^23", "6,02 x 10^22", "3,01 x 10^23", "1,20 x 10^24", "6,02 x 10^24"],
+            answer: 0 // (a)
+        },
+        {
+            id: 9,
+            question: "Unsur dengan nomor atom 11 (Natrium) terletak pada golongan...",
+            options: ["IA", "IIA", "VIIA", "VIIIA", "IB"],
+            answer: 0 // (a)
+        },
+        {
+            id: 10,
+            question: "Proses perubahan wujud zat dari gas langsung menjadi padat disebut...",
+            options: ["Mencair", "Menguap", "Menyublim", "Mengkristal / Deposition", "Membeku"],
+            answer: 3 // (d)
+        }
+    ];
+
+    // Fungsi untuk menampilkan soal ke HTML
+    function renderQuiz() {
+        const container = document.getElementById('quiz-container');
+        const labels = ['A', 'B', 'C', 'D', 'E'];
+        
+        questions.forEach((q, index) => {
+            let questionHTML = `
+                <div class="question-card">
+                    <div class="question-text">${index + 1}. ${q.question}</div>
+                    <div class="options-container">
+            `;
+            
+            q.options.forEach((option, i) => {
+                questionHTML += `
+                    <label class="option-label">
+                        <input type="radio" name="q${q.id}" value="${i}">
+                        ${labels[i]}. ${option}
+                    </label>
+                `;
+            });
+            
+            questionHTML += `
+                    </div>
+                </div>
+            `;
+            container.innerHTML += questionHTML;
+        });
+    }
+
+    // Fungsi untuk memeriksa jawaban dan menampilkan nilai
+    function submitQuiz() {
+        let score = 0;
+        let unanswered = false;
+
+        questions.forEach((q) => {
+            const selected = document.querySelector(`input[name="q${q.id}"]:checked`);
+            if (selected) {
+                if (parseInt(selected.value) === q.answer) {
+                    score += 10; // Setiap soal bernilai 10 poin
+                }
+            } else {
+                unanswered = true;
+            }
+        });
+
+        const resultDiv = document.getElementById('result');
+        resultDiv.style.display = 'block';
+
+        if (unanswered) {
+            if(confirm("Ada soal yang belum diisi. Apakah kamu yakin ingin mengirim jawaban sekarang?")) {
+                showScore(score);
+            } else {
+                resultDiv.style.display = 'none';
+            }
+        } else {
+            showScore(score);
+        }
+    }
+
+    function showScore(score) {
+        const resultDiv = document.getElementById('result');
+        resultDiv.innerHTML = `Skor Kamu: ${score} / 100`;
+        
+        if (score >= 70) {
+            resultDiv.className = 'success';
+        } else {
+            resultDiv.className = 'fail';
+        }
+        window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' });
+    }
+
+    // Jalankan fungsi tampilkan soal saat halaman dimuat
+    window.onload = renderQuiz;
+</script>
+
+</body>
+</html>
